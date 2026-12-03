@@ -135,7 +135,7 @@ coexpression <- function(store, blocks, level, stages) {
                n_gene1 = cnt[[a]], n_gene2 = cnt[[b]], n_both = both, stringsAsFactors = FALSE)
   }))
   out$pct_both <- 100 * out$n_both / out$n_cells
-  out$expected_both <- out$n_gene1 * out$n_gene2 / out$n_cells
+  out$expected_both <- as.numeric(out$n_gene1) * out$n_gene2 / out$n_cells
   out$log2_obs_exp <- log2((out$n_both + 0.5) / (out$expected_both + 0.5))
   union <- out$n_gene1 + out$n_gene2 - out$n_both
   out$jaccard <- ifelse(union > 0, out$n_both / union, 0)
