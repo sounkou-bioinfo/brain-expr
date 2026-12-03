@@ -53,3 +53,31 @@ for (atlas in G$ATLASES) {
     invisible(output$guide)
   })
 }
+
+# Allen in situ tab: pure function against the live API (skipped offline), then the tab outputs.
+offline <- inherits(try(allen_probe <- G$allen_ish(c("Rac1", "Lhx6")), silent = TRUE), "try-error")
+if (offline) {
+  cat("SKIP Allen ISH: API unreachable\n")
+} else {
+  r <- allen_probe
+  stopifnot(setequal(as.character(unique(r$tiles$gene)), c("Rac1", "Lhx6")),
+            all(r$tiles$age %in% G$ALLEN_AGES), nrow(r$experiments) >= 10,
+            all(grepl("^https://developingmouse.brain-map.org/experiment/show/[0-9]+$", r$experiments$url)))
+  r2 <- G$allen_ish(c("Rac1", "Trio"))
+  stopifnot(identical(r2$none, "Trio"), nrow(r2$tiles) > 0)
+  cat(sprintf("OK Allen ISH: %d experiments, %d tiles, no experiment for %s\n",
+              nrow(r$experiments), nrow(r$tiles), r2$none))
+  testServer(G$server, {
+    session$setInputs(genes_txt = "Rac1 Lhx6 Trio", go = 1, ish_go = 1)
+    stopifnot(identical(ish()$none, "Trio"))
+    invisible(output$ish_plot); invisible(output$ish_ui); invisible(output$ish_msg); invisible(output$ish_tab)
+  })
+  cat("OK Allen ISH tab outputs\n")
+}
+
+# New preset and the FAQ tab.
+stopifnot(length(G$preset_genes("guidage", "mouse")) == 19, "Guidage axonal / migration" %in% names(G$PRESETS))
+html <- as.character(G$faq_ui())
+stopifnot(grepl("Envoyer", html), grepl("issues/new", html), grepl("disabled", html))
+testServer(G$server, invisible(output$faq))
+cat("OK guidage preset, FAQ\n")

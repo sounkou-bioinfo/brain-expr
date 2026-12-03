@@ -64,7 +64,7 @@ Dans l'app :
 2. Collez vos gènes (jusqu'à 200), séparés par des espaces, des virgules ou
    des retours à la ligne, ou chargez une liste prête : les 159 régulateurs des
    Rho GTPases (familles HGNC, avec l'orthologue souris MGI), une famille seule,
-   ou les marqueurs de la lignée des interneurones. La casse ne compte pas :
+   les marqueurs de la lignée des interneurones, ou la liste « Guidage axonal / migration » (Robo, Slit, Myo9, Rho GTPases, Dcc, Ntn1, Cxcr4, Cxcl12, Erbb4, Nrg1). La casse ne compte pas :
    `Pax6` trouve `PAX6` chez l'humain. Les gènes absents de l'atlas sont
    signalés en rouge.
 3. Affinez si besoin : choisissez des **régions**, ou ne gardez que les
@@ -75,7 +75,9 @@ Dans l'app :
    - **Carte de chaleur** : toute la liste, rangée par famille de régulateurs Rho ;
    - **Au fil du développement** : un gène, stade par stade ;
    - **Coexpression** : deux gènes sont-ils dans les mêmes cellules ?
+   - **Hybridation in situ (Allen)** : pour les 30 premiers gènes, le signal d'ISH de l'Allen Developing Mouse Brain Atlas par structure (sous-pallium, striatum, amygdale, pallium, cortex, hippocampe) et par âge, de E11.5 à P56, avec un lien vers chaque expérience. L'onglet interroge l'API de l'Allen en direct : il faut une connexion internet. Les gènes sans expérience sont listés ;
    - **Tableau** : les chiffres, à télécharger en CSV ;
+   - **Questions et avis** : une FAQ, un formulaire pour signaler un manque ou proposer un article (référence ou DOI, identifiant GEO / ArrayExpress / CELLxGENE, région et âges, raison) et un lien vers les issues GitHub. Le formulaire envoie vers l'adresse `FEEDBACK_URL`, en tête de `app/app.R` (par exemple un formulaire [Formspree](https://formspree.io)). Tant qu'elle contient `REPLACE_ME`, le formulaire est désactivé et seul le lien GitHub fonctionne ;
    - **Guide** : les atlas, les mesures, les précautions et un petit lexique.
 
 Les groupes de moins de 20 cellules à un stade sont cachés : sur si peu de

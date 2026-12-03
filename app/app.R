@@ -10,12 +10,18 @@ suppressPackageStartupMessages({
 })
 source("store.R", local = TRUE)
 source("labels.R", local = TRUE)
+source("allen.R", local = TRUE)
+
+# Endpoint that receives the feedback form (a Formspree form, or any service accepting an HTML POST).
+FEEDBACK_URL <- "https://formspree.io/f/REPLACE_ME"
+ISSUES_URL <- "https://github.com/sounkou-bioinfo/brain-expr/issues/new"
 
 ATLASES <- c("souris_dev", "lamanno2021", "zeisel2018", "braun2023", "velmeshev2023")
 EXAMPLES <- list(
   rho_core = "Myo9b Trio Rhoa Rac1 Cdc42",
   markers = "Pax6 Sox2 Hes5 Mki67 Eomes Neurod2 Tbr1 Gad2 Olig2 Aqp4",
   epilepsy = "Scn1a Scn8a Kcnq2 Stxbp1 Cdkl5 Gabra1 Depdc5 Tsc2 Arx Foxg1",
+  guidage = "Robo1 Robo2 Robo3 Robo4 Slit1 Slit2 Slit3 Myo9a Myo9b Rhoa Rac1 Cdc42 Trio Dcc Ntn1 Cxcr4 Cxcl12 Erbb4 Nrg1",
   lineage = "Nkx2-1 Lhx6 Dlx1 Dlx2 Dlx5 Cxcr4 Cxcr7 Erbb4 Sst Pvalb Gad1 Mki67"
 )
 # Rho GTPase regulators from the HGNC gene groups, with MGI mouse orthologues.
@@ -26,6 +32,7 @@ PRESETS <- c("Choisir une liste…" = "",
              setNames(paste0("rho:", unique(RHO$family)),
                       paste("Régulateurs Rho :", unique(RHO$family))),
              "Lignée des interneurones (MGE → cortex)" = "lineage",
+             "Guidage axonal / migration" = "guidage",
              "Marqueurs classiques" = "markers",
              "Gènes d'épilepsie" = "epilepsy")
 MAX_GENES <- 200L
@@ -44,6 +51,47 @@ MAX_DOT <- 30L
 MIN_CELLS <- 20L
 POOLED <- "Stades sélectionnés, regroupés"
 VIDEO_URL <- "https://sounkou-bioinfo.github.io/brain-expr/walkthrough.mp4"
+
+# FAQ and feedback form. The form is plain HTML, so it posts without server code, also inside
+# the shinylive iframe.
+faq_ui <- function() {
+  q <- function(title, ...) tags$details(class = "mb-2", tags$summary(tags$b(title)), div(class = "ms-3 mt-1", ...))
+  open_form <- !grepl("REPLACE_ME", FEEDBACK_URL, fixed = TRUE)
+  tagList(
+    h5("Questions fréquentes"),
+    q("Mon gène n'apparaît pas. Pourquoi ?",
+      p("Les atlas sont lus gène par gène : un gène absent n'est pas dans l'atlas choisi. Vérifiez l'orthographe (la casse ne compte pas) et le nom de l'espèce : chez l'humain, utilisez le symbole humain (SCN1A), pas celui de la souris. Il n'y a pas de table d'orthologues.")),
+    q("Que veut dire « ≈ P40 » ?",
+      p("Les études n'échantillonnent pas toutes au même jour. L'app regroupe les âges proches autour d'un stade de référence (E13.5, P10, P21, P40…) : ≈ P40 veut dire « autour de 40 jours après la naissance », pas exactement P40.")),
+    q("« % de cellules » ou « niveau moyen » : lequel lire ?",
+      p("Le % de cellules dit combien de cellules du groupe détectent le gène (au moins une molécule). Le niveau moyen dit combien d'ARN en moyenne, sur tout le groupe. Le % est plus robuste ; le niveau moyen distingue un gène fort d'un gène juste présent. Un gène fort dans peu de cellules a un % faible et une moyenne modeste.")),
+    q("Pourquoi certaines cellules sont-elles « triées » ?",
+      p("Certaines études ont isolé d'abord un type de cellules (par exemple les cellules Lhx6+ de la MGE) avant le séquençage. Elles sont donc sur-représentées par rapport à leur proportion dans le tissu. Comparez les pourcentages au sein d'un groupe, pas la composition entre études.")),
+    q("Comment proposer un article à ajouter ?",
+      p("Écrivez-nous (formulaire ci-dessous ou issue GitHub) avec :"),
+      tags$ul(tags$li("la référence ou le DOI ;"),
+              tags$li("l'identifiant des données : GEO, ArrayExpress ou CELLxGENE ;"),
+              tags$li("la région et les âges couverts ;"),
+              tags$li("pourquoi ces données complètent les atlas actuels."))),
+    q("Comment citer l'app ?",
+      p("Citez l'app avec son adresse (https://github.com/sounkou-bioinfo/brain-expr) et la date de consultation, puis ", tags$b("l'étude d'origine"), " des données que vous montrez : les références sont dans le Guide et dans la colonne « Référence » de chaque atlas.")),
+    q("ISH ou scRNA-seq : que choisir ?",
+      p("Le scRNA-seq dit dans quels types de cellules un gène est exprimé, mais rate une partie des ARN peu abondants. L'ISH (onglet « Hybridation in situ ») montre où, dans la coupe de tissu, se trouve le signal, mais par structure et non par cellule. Utilisez les deux : le scRNA-seq pour le type cellulaire, l'ISH pour confirmer la localisation.")),
+    h5("Donner votre avis"),
+    if (!open_form)
+      p(class = "text-muted", "Le formulaire n'est pas encore activé sur cette installation. Utilisez le lien GitHub ci-dessous."),
+    tags$form(action = FEEDBACK_URL, method = "POST", target = "_blank", class = "mb-3", style = "max-width: 560px;",
+      tags$fieldset(disabled = if (!open_form) NA,
+        div(class = "mb-2", tags$label("Nom", `for` = "fb_name", class = "form-label"),
+            tags$input(type = "text", id = "fb_name", name = "name", class = "form-control", required = NA)),
+        div(class = "mb-2", tags$label("Courriel (facultatif)", `for` = "fb_email", class = "form-label"),
+            tags$input(type = "email", id = "fb_email", name = "email", class = "form-control")),
+        div(class = "mb-2", tags$label("Message", `for` = "fb_msg", class = "form-label"),
+            tags$textarea(id = "fb_msg", name = "message", rows = 5, class = "form-control", required = NA)),
+        tags$button(type = "submit", class = "btn btn-primary", "Envoyer"))),
+    p(tags$a(href = ISSUES_URL, target = "_blank", rel = "noopener", "Ouvrir une issue GitHub"))
+  )
+}
 
 local_root <- function() {
   for (d in c(Sys.getenv("BRAIN_EXPR_DATA"), "../stores", "data"))
@@ -166,10 +214,25 @@ ui <- page_sidebar(
       plotOutput("coex", height = "560px", fill = FALSE),
       h6(class = "mt-3", "Détail des paires"),
       DTOutput("coex_tab")),
+    nav_panel("Hybridation in situ (Allen)",
+      how_to_read("L'hybridation in situ (ISH) mesure le signal de l'ARN dans des coupes de tissu, ",
+                  tags$b("structure par structure"), ", et non cellule par cellule. ",
+                  "L'« énergie d'expression » est un signal relatif, comparable au sein de l'atlas Allen seulement. ",
+                  "Plus la case est foncée, plus le signal est fort dans la structure. ",
+                  "Cette vue complète les atlas scRNA-seq : elle confirme où, dans le tissu, le gène est exprimé. ",
+                  "Un gène sans expérience Allen n'est pas forcément absent du cerveau : il n'a simplement pas été testé. ",
+                  "L'ontologie du cerveau en développement ne sépare pas MGE et LGE : elles sont dans le sous-pallium."),
+      p(class = "text-muted", sprintf("Interroge en direct l'Allen Developing Mouse Brain Atlas pour les %d premiers gènes de la liste (symboles de souris). Connexion internet requise.", ALLEN_MAX_GENES)),
+      actionButton("ish_go", "Interroger l'Allen pour ma liste", class = "btn-outline-primary mb-3"),
+      uiOutput("ish_msg"),
+      uiOutput("ish_ui"),
+      h6(class = "mt-3", "Expériences (cliquez pour ouvrir dans l'Allen)"),
+      DTOutput("ish_tab")),
     nav_panel("Tableau",
       p(class = "text-muted", "Les chiffres derrière la vue d'ensemble, pour Excel ou R."),
       downloadButton("dl", "Télécharger (CSV)", class = "btn-outline-primary mb-2"),
       DTOutput("tab")),
+    nav_panel("Questions et avis", div(class = "guide", uiOutput("faq"))),
     nav_panel("Guide", div(class = "guide", uiOutput("guide")))
   )
 )
@@ -477,6 +540,47 @@ server <- function(input, output, session) {
                       `p corrigée` = signif(d$p_adj, 2), check.names = FALSE)
     datatable(out, rownames = FALSE, options = list(pageLength = 10, dom = "tp"))
   })
+
+  # --- hybridation in situ (Allen) ---
+  ish_cache <- new.env()
+  ish <- reactive({
+    g <- genes_req()
+    validate(need(length(g) > 0, "Entrez au moins un gène."))
+    r <- tryCatch(allen_ish(g, ish_cache), error = function(e) NULL)
+    validate(need(!is.null(r), "Impossible de joindre l'Allen Brain Atlas. Vérifiez votre connexion internet et réessayez."))
+    r
+  }) |> bindEvent(input$ish_go)
+  output$ish_msg <- renderUI({
+    r <- tryCatch(ish(), error = function(e) NULL)
+    req(r)
+    if (length(r$none) == 0) return(NULL)
+    div(class = "missing mb-2", tags$b("Sans expérience d'ISH dans l'Allen : "), paste(r$none, collapse = ", "), ".")
+  })
+  output$ish_plot <- renderPlot({
+    d <- ish()$tiles
+    validate(need(!is.null(d), "Aucun des gènes demandés n'a d'expérience d'ISH dans l'Allen."))
+    ggplot(d, aes(age, gene, fill = energy)) +
+      geom_tile(colour = "white") +
+      facet_wrap(~region, ncol = 2) +
+      scale_fill_viridis_c(name = "Énergie\nd'expression\n(relative)") +
+      labs(x = "Âge", y = NULL) + theme_app() +
+      theme(axis.text.y = element_text(face = "italic"), panel.grid = element_blank())
+  })
+  output$ish_ui <- renderUI({
+    d <- ish()$tiles
+    n <- if (is.null(d)) 1 else nlevels(droplevels(d$gene))
+    plotOutput("ish_plot", height = paste0(max(300, 3 * (110 + 22 * n)), "px"), fill = FALSE)
+  })
+  output$ish_tab <- renderDT({
+    e <- ish()$experiments
+    req(e)
+    e$Expérience <- sprintf("<a href='%s' target='_blank' rel='noopener'>Expérience %d</a>", e$url, e$id)
+    datatable(data.frame(Gène = e$gene, Âge = e$age, Expérience = e$Expérience),
+              rownames = FALSE, escape = FALSE, filter = "top", options = list(pageLength = 10, dom = "tp"))
+  })
+
+  # --- questions et avis ---
+  output$faq <- renderUI(faq_ui())
 
   # --- tableau ---
   tab <- reactive({
