@@ -62,7 +62,7 @@ faq_ui <- function() {
     q("Mon gène n'apparaît pas. Pourquoi ?",
       p("Les atlas sont lus gène par gène : un gène absent n'est pas dans l'atlas choisi. Vérifiez l'orthographe (la casse ne compte pas) et le nom de l'espèce : chez l'humain, utilisez le symbole humain (SCN1A), pas celui de la souris. Il n'y a pas de table d'orthologues.")),
     q("Que veut dire « ≈ P40 » ?",
-      p("Les études n'échantillonnent pas toutes au même jour. L'app regroupe les âges proches autour d'un stade de référence (E13.5, P10, P21, P40…) : ≈ P40 veut dire « autour de 40 jours après la naissance », pas exactement P40.")),
+      p("Les études n'échantillonnent pas toutes au même jour. L'app regroupe chaque âge réel avec le stade demandé le plus proche (E10.5, E12.5, E13.5, E15.5, P0, P10, P21, P40, P100). « ≈ P40 » contient les âges réels les plus proches de P40 qui existent dans les données publiques, ici P56 à P69. Groupez par « Âge exact » pour les voir, ou lisez la liste dans le Guide.")),
     q("« % de cellules » ou « niveau moyen » : lequel lire ?",
       p("Le % de cellules dit combien de cellules du groupe détectent le gène (au moins une molécule). Le niveau moyen dit combien d'ARN en moyenne, sur tout le groupe. Le % est plus robuste ; le niveau moyen distingue un gène fort d'un gène juste présent. Un gène fort dans peu de cellules a un % faible et une moyenne modeste.")),
     q("Pourquoi certaines cellules sont-elles « triées » ?",
