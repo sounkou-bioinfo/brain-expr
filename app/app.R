@@ -11,7 +11,7 @@ suppressPackageStartupMessages({
 source("store.R", local = TRUE)
 source("labels.R", local = TRUE)
 
-ATLASES <- c("souris_dev", "lamanno2021", "zeisel2018", "braun2023", "velmeshev2023")
+ATLASES <- c("souris_dev", "lamanno2021", "zeisel2018", "braun2023", "velmeshev2023", "mi2018", "keefe2023")
 EXAMPLES <- list(
   rho_core = "Myo9b Trio Rhoa Rac1 Cdc42",
   markers = "Pax6 Sox2 Hes5 Mki67 Eomes Neurod2 Tbr1 Gad2 Olig2 Aqp4",

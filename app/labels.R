@@ -12,7 +12,9 @@ LEVEL_LABELS <- list(
                  Tissue = "Région disséquée"),
   braun2023 = c(CellClass = "Classe cellulaire", Region = "Région disséquée"),
   velmeshev2023 = c(Lineage = "Lignée cellulaire", Region = "Région du cortex",
-                    Study = "Étude d'origine")
+                    Study = "Étude d'origine"),
+  mi2018 = c(Type = "Type cellulaire (harmonisé)", Region = "Région disséquée"),
+  keefe2023 = c(Type = "Type cellulaire (harmonisé)", Cluster = "Groupe (clustering de l'étude)")
 )
 
 VALUE_LABELS <- list(
@@ -48,7 +50,9 @@ STAGE_LABELS <- list(
   velmeshev2023 = function(x) unname(c(
     "2nd trimester" = "2e trimestre", "3rd trimester" = "3e trimestre",
     "0-1 years" = "0–1 an", "1-2 years" = "1–2 ans", "2-4 years" = "2–4 ans",
-    "4-10 years" = "4–10 ans", "10-20 years" = "10–20 ans", "Adult" = "Adulte")[x])
+    "4-10 years" = "4–10 ans", "10-20 years" = "10–20 ans", "Adult" = "Adulte")[x]),
+  mi2018 = function(x) x,
+  keefe2023 = function(x) paste(sub(" pcw$", "", x), "sem.")
 )
 
 # Plain description of each atlas for the guide and the header.
@@ -72,7 +76,15 @@ ATLAS_TEXT <- list(
   velmeshev2023 = list(
     short = "Humain · 2e trimestre → adulte",
     what = "Cortex humain du deuxième trimestre de grossesse jusqu'à l'âge adulte ; réunit quatre études (Velmeshev, Ramos, Herring, Trevino).",
-    stages = "Tranches d'âge, du 2e trimestre de grossesse à l'adulte.")
+    stages = "Tranches d'âge, du 2e trimestre de grossesse à l'adulte."),
+  mi2018 = list(
+    short = "Souris · MGE et CGE, E12.5–E14.5 (pleine longueur)",
+    what = "Cellules uniques de souris CD1 (Fluidigm C1) prélevées dans l'éminence ganglionnaire médiane dorsale, l'éminence médiane ventrale et l'éminence caudale, à E12.5 et E14.5. Les lectures sont séquencées sur toute la longueur des transcrits (Smart-seq) : ce sont des nombres de lectures, pas des UMI. Les niveaux ne se comparent donc pas directement à ceux des atlas UMI.",
+    stages = "E12.5 et E14.5 = jours de gestation."),
+  keefe2023 = list(
+    short = "Humain · MGE 10–15 semaines (pleine longueur)",
+    what = "Cellules uniques de l'éminence ganglionnaire médiane humaine, de 10 à 15 semaines après la conception, séquencées en plaques sur toute la longueur des transcrits : ce sont des nombres de lectures, pas des UMI. Les niveaux ne se comparent donc pas directement à ceux des atlas UMI. Le type cellulaire harmonisé utilise les mêmes marqueurs que les atlas de souris.",
+    stages = "« 13 sem. » = 13 semaines après la conception (pcw en anglais). Seuls 10, 13, 14 et 15 semaines sont présents.")
 )
 
 # Replaces codes and stages in a store's cell table by their readable names.

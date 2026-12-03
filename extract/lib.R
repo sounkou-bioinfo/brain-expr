@@ -39,6 +39,7 @@ write_store <- function(out, meta, cells, genes, gene_columns) {
   write_tsv_gz(cells, file.path(out, "cells.tsv.gz"))
   write_tsv_gz(data.frame(gene = genes, offset = sprintf("%.0f", offset), nbytes = nbytes, nnz = nnz),
                file.path(out, "genes.tsv.gz"))
+  meta$format <- 2L
   meta$levels <- paste(meta$levels, collapse = ",")
   meta$n_cells <- nrow(cells)
   meta$n_genes <- length(genes)
@@ -105,8 +106,9 @@ read_10x_h5 <- function(file) {
   collapse_symbols(as(m, "CsparseMatrix"), sym)
 }
 
-# Dense genes x cells table (first column = gene symbol), read in row chunks.
-read_dense_counts <- function(file, sep, chunk = 2000L) {
+# Dense genes x cells table (first column = gene id, turned into a symbol by
+# `symbol`; rows whose symbol is NA are dropped), read in row chunks.
+read_dense_counts <- function(file, sep, chunk = 2000L, symbol = identity) {
   con <- gzfile(file, "rt")
   on.exit(close(con))
   header <- scan(text = readLines(con, n = 1), what = "", sep = sep, quote = "\"", quiet = TRUE)
@@ -116,8 +118,10 @@ read_dense_counts <- function(file, sep, chunk = 2000L) {
     lines <- readLines(con, n = chunk)
     if (!length(lines)) break
     tab <- data.table::fread(text = lines, sep = sep, header = FALSE, quote = "\"")
-    genes <- c(genes, tab[[1]])
-    parts[[length(parts) + 1L]] <- as(as.matrix(tab[, -1]), "CsparseMatrix")
+    sym <- symbol(tab[[1]])
+    ok <- !is.na(sym)
+    genes <- c(genes, sym[ok])
+    parts[[length(parts) + 1L]] <- as(as.matrix(tab[ok, -1]), "CsparseMatrix")
   }
   m <- Matrix::t(do.call(rbind, parts))
   rownames(m) <- cells
