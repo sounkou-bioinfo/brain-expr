@@ -2,10 +2,12 @@
 a video plus one screenshot per step. Also serves as the end-to-end browser test:
 it fails if any Shiny output shows an error.
 
-Usage: python tests/walkthrough.py <app_url> <out_dir>
-Writes <out_dir>/walkthrough.webm and <out_dir>/NN_<step>.png.
+Usage: python tests/walkthrough.py <app_url> <out_dir> [voice.json]
+Writes <out_dir>/walkthrough.webm, <out_dir>/captions.json (caption start times)
+and <out_dir>/NN_<step>.png. With voice.json (tests/narrate.py), each caption is
+held at least as long as its narration clip.
 """
-import os, shutil, sys, time
+import json, os, re, shutil, sys, time
 from playwright.sync_api import sync_playwright
 
 url, out = sys.argv[1], sys.argv[2]
@@ -75,6 +77,12 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     ctx = b.new_context(viewport={"width": W, "height": H},
                         record_video_dir=out, record_video_size={"width": W, "height": H})
+    t_video = time.time()
+    captions = []
+    # Durations of pre-rendered narration clips (seconds), when available.
+    voice_len = {}
+    if len(sys.argv) > 3 and os.path.exists(sys.argv[3]):
+        voice_len = {r["text"]: r["seconds"] for r in json.load(open(sys.argv[3], encoding="utf-8"))}
     pg = ctx.new_page()
     step = [0]
 
@@ -87,6 +95,12 @@ with sync_playwright() as p:
                 break
             except Exception:
                 time.sleep(0.5)
+        # Narration: each caption stays at least as long as its spoken version, and its
+        # start time in the video is logged for the audio mix (tests/narrate.R).
+        spoken = re.sub("<[^>]+>", "", text).strip()
+        if spoken:
+            captions.append({"t": round(time.time() - t_video, 2), "text": spoken})
+            hold = max(hold, voice_len.get(spoken, 0) + 0.4)
         time.sleep(hold)
 
     def shot(name):
@@ -227,5 +241,7 @@ with sync_playwright() as p:
     ctx.close()
     b.close()
     shutil.move(video, f"{out}/walkthrough.webm")
+    with open(f"{out}/captions.json", "w", encoding="utf-8") as fh:
+        json.dump(captions, fh, ensure_ascii=False, indent=1)
     print("errors:", errors)
     sys.exit(1 if errors else 0)

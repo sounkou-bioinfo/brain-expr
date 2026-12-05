@@ -43,7 +43,7 @@ immatures, interneurones PV+ et SST+, neurones de projection du striatum,
 neurones excitateurs, astrocytes, lignée oligodendrocytaire, microglie et
 macrophages. L'annotation publiée par les auteurs reste disponible à côté.
 
-**Vidéo de démonstration (3 min 15) :** <https://sounkou-bioinfo.github.io/brain-expr/walkthrough.mp4>
+**Vidéo de démonstration (4 min 30, commentée) :** <https://sounkou-bioinfo.github.io/brain-expr/walkthrough.mp4>
 
 ![Vue d'ensemble : Myo9b, Trio, Rhoa, Rac1 et Cdc42 dans les cellules Lhx6+ de la MGE et du cortex somatosensoriel](docs/vue-ensemble.png)
 
@@ -205,3 +205,18 @@ et vérifie leur somme SHA-256. Il teste ensuite l'app sur les sept atlas.
 
 Le code de ce dépôt est sous licence GPL-2.0-or-later (voir `LICENSE`). Les
 données restent sous la licence de chaque atlas d'origine.
+
+### Refaire la vidéo commentée
+
+La voix est celle de [Kyutai TTS 1.6B en/fr](https://huggingface.co/kyutai/tts-1.6b-en_fr)
+(CC-BY-4.0), voix « developpeuse-3 », calculée sur CPU. `tests/narrate.py` rend un
+clip par sous-titre (avec une table de prononciation pour les gènes et les sigles),
+`tests/walkthrough.py` tient chaque sous-titre au moins aussi longtemps que son clip,
+et `tests/narrate_mix.R` pose les clips aux bons instants.
+
+```bash
+grep 'say("' tests/walkthrough.py | sed -E 's/.*say\("(.*)", [0-9.]+\).*/\1/; s/<[^>]*>//g' > captions.txt
+python tests/narrate.py captions.txt clips                 # torch (CPU), moshi >= 0.2.6, sphn
+python tests/walkthrough.py <url_du_site> video clips/voice.json
+Rscript tests/narrate_mix.R video clips docs/walkthrough.mp4
+```

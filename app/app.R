@@ -625,7 +625,7 @@ server <- function(input, output, session) {
         tags$li(tags$b("Seulement les cellules qui expriment…"), " : garde les cellules où ce gène est détecté (ex. Pvalb). ",
                 "Le scRNA-seq ne détecte qu'une partie des ARN : ce filtre ne capture qu'une partie des vraies cellules positives. ",
                 "Le gène du filtre lui-même apparaît alors à 100 %.")),
-      p(tags$a(href = VIDEO_URL, target = "_blank", "▶ Voir la vidéo de démonstration (2 min)")),
+      p(tags$a(href = VIDEO_URL, target = "_blank", "▶ Voir la vidéo de démonstration (4 min 30, commentée)")),
       h5("En trois étapes"),
       tags$ol(
         tags$li(tags$b("Choisir un atlas"), " (souris ou humain, et la période de développement)."),
