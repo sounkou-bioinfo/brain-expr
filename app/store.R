@@ -7,23 +7,27 @@
 #   matrix.bin    concatenated zlib blocks, one per gene
 #
 # A gene block holds the gene's non-zero cells: the 0-based cell indices
-# delta-encoded as little-endian int32, then the counts as little-endian uint16.
+# delta-encoded as little-endian int32, then the counts as little-endian integers:
+# int32 when meta.dcf has `format: 2`, uint16 (capped at 65535) when the field is
+# missing (format 1).
 # Base R reads it with readBin() and memDecompress(), so the same code runs in
 # native R and in webR (shinylive, shinyelectron).
 
 encode_gene <- function(cell0, count) {
   if (!length(cell0)) return(raw())
   memCompress(c(writeBin(as.integer(diff(c(0L, cell0))), raw(), size = 4, endian = "little"),
-                writeBin(as.integer(pmin(count, 65535)), raw(), size = 2, endian = "little")),
+                writeBin(as.integer(count), raw(), size = 4, endian = "little")),
               "gzip")
 }
 
-decode_gene <- function(block) {
+# format: store format version, 1 (uint16 counts) when absent, 2 (int32 counts).
+decode_gene <- function(block, format = 1L) {
   x <- memDecompress(block, "gzip")
-  n <- length(x) %/% 6L
+  w <- if (format >= 2L) 4L else 2L
+  n <- length(x) %/% (4L + w)
   list(cell = cumsum(readBin(x[seq_len(4L * n)], "integer", n, size = 4, endian = "little")) + 1L,
-       count = readBin(x[4L * n + seq_len(2L * n)], "integer", n, size = 2,
-                       signed = FALSE, endian = "little"))
+       count = readBin(x[4L * n + seq_len(w * n)], "integer", n, size = w,
+                       signed = w == 4L, endian = "little"))
 }
 
 # A store source is a local directory or a URL prefix ending in "/".
@@ -82,9 +86,10 @@ match_genes <- function(store, symbols) {
 read_genes <- function(store, genes) {
   rows <- store$key[toupper(genes)]
   rows <- rows[!is.na(rows)]
+  format <- if (is.null(store$meta$format)) 1L else as.integer(store$meta$format)
   blocks <- lapply(rows, function(r) {
     if (store$genes$nbytes[r] == 0) return(list(cell = integer(), count = integer()))
-    decode_gene(store_range(store$src, store$genes$offset[r], store$genes$nbytes[r]))
+    decode_gene(store_range(store$src, store$genes$offset[r], store$genes$nbytes[r]), format)
   })
   setNames(blocks, store$genes$gene[rows])
 }

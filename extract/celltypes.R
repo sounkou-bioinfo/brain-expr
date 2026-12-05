@@ -32,21 +32,31 @@ TYPE_LEVELS <- c(
 
 ALL_MARKERS <- unique(c(unlist(CLASS_MARKERS), SUBTYPE_MARKERS))
 
+# Column names of `cols` that match the symbols `m`, ignoring case.
+pick_cols <- function(cols, m) {
+  i <- match(toupper(m), toupper(cols))
+  cols[i[!is.na(i)]]
+}
+
 # counts: dense cells x genes matrix of raw counts with column names (missing
-# markers are ignored); total: total UMI per cell.
+# markers are ignored); total: total UMI per cell. Gene symbols match
+# case-insensitively, so the mouse marker names also classify human symbols.
 classify_cells <- function(counts, total) {
   ln <- log1p(1e4 * counts / pmax(total, 1))
   score <- vapply(CLASS_MARKERS, function(m) {
-    m <- intersect(m, colnames(ln))
+    m <- pick_cols(colnames(ln), m)
     if (!length(m)) return(rep(0, nrow(ln)))
     rowMeans(ln[, m, drop = FALSE])
   }, numeric(nrow(ln)))
   if (is.null(dim(score))) score <- matrix(score, nrow = 1, dimnames = list(NULL, names(CLASS_MARKERS)))
   best <- colnames(score)[max.col(score, ties.method = "first")]
   best[apply(score, 1, max) < MIN_SCORE] <- "none"
-  det <- function(g) if (g %in% colnames(counts)) counts[, g] > 0 else rep(FALSE, nrow(counts))
-  msn <- if (all(c("Ppp1r1b", "Penk", "Tac1") %in% colnames(ln)))
-    rowMeans(ln[, c("Ppp1r1b", "Penk", "Tac1")]) >= 1 else rep(FALSE, nrow(ln))
+  det <- function(g) {
+    g <- pick_cols(colnames(counts), g)
+    if (length(g)) counts[, g[1]] > 0 else rep(FALSE, nrow(counts))
+  }
+  msn_genes <- pick_cols(colnames(ln), c("Ppp1r1b", "Penk", "Tac1"))
+  msn <- if (length(msn_genes) == 3) rowMeans(ln[, msn_genes]) >= 1 else rep(FALSE, nrow(ln))
   out <- rep("Non classé", nrow(counts))
   out[best == "progenitor"] <- ifelse(det("Nkx2-1")[best == "progenitor"],
                                       TYPE_LEVELS[1], TYPE_LEVELS[2])

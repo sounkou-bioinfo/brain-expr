@@ -2,8 +2,8 @@
 
 Vous tapez une liste de gènes. L'app montre, pour chaque type cellulaire,
 chaque région et chaque stade, le pourcentage de cellules qui expriment chaque
-gène, son niveau moyen et la coexpression de chaque paire. Elle couvre cinq
-atlas scRNA-seq, trois chez la souris et deux chez l'humain :
+gène, son niveau moyen et la coexpression de chaque paire. Elle couvre sept
+atlas scRNA-seq, quatre chez la souris et trois chez l'humain :
 
 | Atlas | Espèce | Stades | Cellules dans l'app |
 |---|---|---|---|
@@ -12,8 +12,14 @@ atlas scRNA-seq, trois chez la souris et deux chez l'humain :
 | Zeisel et al. 2018, *Cell* | souris, cerveau | P19–P23 | 64 170 (toutes) |
 | Braun et al. 2023, *Science* | humain, cerveau entier | 5–14 semaines post-conception | 30 996 (au plus 200 par stade × classe) |
 | Velmeshev et al. 2023, *Science* | humain, cortex | 2e trimestre → adulte | 12 530 (au plus 200 par âge × lignée) |
+| Mi et al. 2018, *Science* (GSE109796) | souris, MGE dorsale, MGE ventrale et CGE | E12.5, E14.5 | 2 650 (toutes, ≥ 1 000 gènes ; lectures pleine longueur) |
+| Keefe et al. 2023, *Int J Mol Sci* (GSE230467) | humain, MGE | 10, 13, 14 et 15 semaines post-conception | 358 (cellules filtrées de l'étude, ≥ 1 000 gènes ; lectures pleine longueur) |
 
 Tous les gènes de chaque atlas sont disponibles.
+
+Les atlas Mi 2018 et Keefe 2023 sont séquencés en pleine longueur (Fluidigm C1,
+plaques) : leurs comptes sont des lectures, pas des UMI. Leurs niveaux
+d'expression ne se comparent pas directement à ceux des autres atlas.
 
 L'atlas **Souris · E10.5 → adulte** suit le prosencéphale région par région :
 MGE, LGE et CGE disséquées séparément, pallium, cortex somatosensoriel,
@@ -114,9 +120,9 @@ Les atlas d'origine pèsent environ 47 Go. `extract/extract.R` les lit avec
 | `meta.dcf` | nom, citation, niveaux d'annotation, échantillonnage |
 | `cells.tsv.gz` | une ligne par cellule : stade, annotations, total d'UMI |
 | `genes.tsv.gz` | position et taille du bloc de chaque gène dans `matrix.bin` |
-| `matrix.bin` | un bloc compressé par gène : cellules non nulles et comptes |
+| `matrix.bin` | un bloc compressé par gène : cellules non nulles et comptes (entiers 32 bits si `format: 2` dans `meta.dcf`, 16 bits plafonnés à 65 535 sinon) |
 
-Les cinq stores pèsent 442 Mo. L'app ne lit que les blocs des gènes demandés,
+Les sept stores pèsent environ 465 Mo. L'app ne lit que les blocs des gènes demandés,
 par requêtes HTTP Range, avec `readBin()` et `memDecompress()` de R de base.
 Lire dix gènes prend environ une seconde.
 
@@ -145,6 +151,16 @@ bash extract/fetch_mouse_dev.sh data            # GEO + Allen Brain Cell Atlas
 Rscript extract/mouse_dev.R data stores        # ~8 min, écrit stores/souris_dev/
 ```
 
+Les deux atlas pleine longueur se refont avec :
+
+```bash
+bash extract/fetch_mgelineage.sh data            # GEO, environ 35 Mo
+Rscript extract/mgelineage.R data stores         # écrit stores/mi2018 et stores/keefe2023
+```
+
+Les identifiants Ensembl de Keefe 2023 sont convertis en symboles par l'API REST
+d'Ensembl (réseau requis, résultat mis en cache dans `data/geo/GSE230467/`).
+
 L'échantillonnage (`CELLS_PER_GROUP` pour l'humain, `CAP` pour `souris_dev`) et
 la graine se règlent en tête de chaque script. Les marqueurs des types
 harmonisés sont dans `extract/celltypes.R`.
@@ -153,7 +169,7 @@ harmonisés sont dans `extract/celltypes.R`.
 
 ```bash
 BRAIN_EXPR_DATA=stores Rscript -e 'shiny::runApp("app")'   # R natif
-BRAIN_EXPR_DATA=stores Rscript tests/test_app.R app        # logique serveur, 4 atlas
+BRAIN_EXPR_DATA=stores Rscript tests/test_app.R app        # logique serveur, 7 atlas
 python tests/walkthrough.py <url_du_site> out/              # parcours navigateur + vidéo
 Rscript build_desktop.R stores site                         # site statique : build/site
 Rscript build_desktop.R stores linux                        # app de bureau : build/electron-app/dist
@@ -163,7 +179,7 @@ Rscript build_desktop.R stores linux                        # app de bureau : bu
 
 Le workflow `.github/workflows/publish.yml` récupère les stores de la release
 [`data-v2`](https://github.com/sounkou-bioinfo/brain-expr/releases/tag/data-v2)
-et vérifie leur somme SHA-256. Il teste ensuite l'app sur les cinq atlas.
+et vérifie leur somme SHA-256. Il teste ensuite l'app sur les sept atlas.
 
 - À chaque push sur `main`, il publie la version web sur GitHub Pages.
 - À chaque tag `v*`, il construit les apps Windows, macOS et Linux et les

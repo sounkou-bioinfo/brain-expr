@@ -45,7 +45,7 @@ for (atlas in G$ATLASES) {
     # Region filter, for atlases that declare one.
     lv <- s$meta$filter_level
     if (!is.null(lv) && !is.na(lv)) {
-      r <- c("MGE", "Cortex somatosensoriel")
+      r <- head(intersect(c("MGE", "MGE dorsale", "Cortex somatosensoriel", "CGE"), unique(s$cells[[lv]])), 2)
       session$setInputs(pos_gene = "", regions = r, go = 4, level = lv)
       stopifnot(all(as.character(summ()$celltype) %in% r))
       cat(sprintf("OK %-14s region filter: %s\n", atlas, paste(levels(summ()$celltype), collapse = ", ")))
