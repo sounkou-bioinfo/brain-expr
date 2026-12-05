@@ -1,5 +1,5 @@
 # Explorateur d'expression : n'importe quelle liste de gènes, par type cellulaire et par
-# stade, dans quatre atlas scRNA-seq du cerveau en développement (souris et humain).
+# stade, dans les atlas scRNA-seq du cerveau en développement (souris et humain).
 #
 # Les données sont des « stores » par atlas (format : store.R), lus gène par gène.
 # - R natif : dossier local, BRAIN_EXPR_DATA ou ../stores à côté de app/.
@@ -631,8 +631,8 @@ server <- function(input, output, session) {
         tags$li(tags$b("Choisir un atlas"), " (souris ou humain, et la période de développement)."),
         tags$li(tags$b("Entrer ses gènes"), " puis cliquer sur ", tags$b("Afficher"),
                 ". Les gènes introuvables dans l'atlas sont signalés en rouge."),
-        tags$li(tags$b("Lire les onglets"), " : vue d'ensemble, évolution au fil des stades, coexpression, tableau.")),
-      h5("Les quatre atlas"),
+        tags$li(tags$b("Lire les onglets"), " : vue d'ensemble, carte de chaleur, évolution au fil des stades, coexpression, hybridation in situ (Allen), tableau, questions et avis.")),
+      h5("Les atlas"),
       tags$table(class = "table table-sm",
         tags$thead(tags$tr(tags$th("Atlas"), tags$th("Ce qu'il contient"), tags$th("Stades"), tags$th("Référence"))),
         tags$tbody(lapply(s, function(x) tags$tr(

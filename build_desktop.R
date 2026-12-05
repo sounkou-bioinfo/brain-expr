@@ -25,7 +25,15 @@ if (file.exists("docs/walkthrough.mp4")) file.copy("docs/walkthrough.mp4", site)
 message("Site: ", site)
 if (identical(target, "site")) quit(save = "no")
 
+# Installer version: the v* tag being built (GITHUB_REF_NAME in CI), else the latest tag.
+tag <- Sys.getenv("GITHUB_REF_NAME")
+if (!grepl("^v[0-9]", tag))
+  tag <- tryCatch(system2("git", c("describe", "--tags", "--abbrev=0", "--match", "v*"),
+                          stdout = TRUE, stderr = FALSE), error = function(e) "v0.0.0")
+version <- sub("^v", "", tag[1])
+
 shinyelectron::build_electron_app(
+  config = list(app = list(name = "Brain Gene Expression", version = version)),
   app_dir = site,
   output_dir = file.path("build", "electron-app"),
   app_name = "Brain Gene Expression",
