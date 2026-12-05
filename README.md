@@ -43,7 +43,7 @@ immatures, interneurones PV+ et SST+, neurones de projection du striatum,
 neurones excitateurs, astrocytes, lignée oligodendrocytaire, microglie et
 macrophages. L'annotation publiée par les auteurs reste disponible à côté.
 
-**Vidéo de démonstration (3 min) :** <https://sounkou-bioinfo.github.io/brain-expr/walkthrough.mp4>
+**Vidéo de démonstration (3 min 15) :** <https://sounkou-bioinfo.github.io/brain-expr/walkthrough.mp4>
 
 ![Vue d'ensemble : Myo9b, Trio, Rhoa, Rac1 et Cdc42 dans les cellules Lhx6+ de la MGE et du cortex somatosensoriel](docs/vue-ensemble.png)
 
@@ -178,7 +178,7 @@ Rscript build_desktop.R stores linux                        # app de bureau : bu
 ### Publication
 
 Le workflow `.github/workflows/publish.yml` récupère les stores de la release
-[`data-v2`](https://github.com/sounkou-bioinfo/brain-expr/releases/tag/data-v2)
+[`data-v3`](https://github.com/sounkou-bioinfo/brain-expr/releases/tag/data-v3)
 et vérifie leur somme SHA-256. Il teste ensuite l'app sur les sept atlas.
 
 - À chaque push sur `main`, il publie la version web sur GitHub Pages.
