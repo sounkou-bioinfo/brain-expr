@@ -83,7 +83,7 @@ Dans l'app :
    - **Coexpression** : deux gènes sont-ils dans les mêmes cellules ?
    - **Hybridation in situ (Allen)** : pour les 30 premiers gènes, le signal d'ISH de l'Allen Developing Mouse Brain Atlas par structure (sous-pallium, striatum, amygdale, pallium, cortex, hippocampe) et par âge, de E11.5 à P56, avec un lien vers chaque expérience. L'onglet interroge l'API de l'Allen en direct : il faut une connexion internet. Les gènes sans expérience sont listés ;
    - **Tableau** : les chiffres, à télécharger en CSV ;
-   - **Questions et avis** : une FAQ, un formulaire pour signaler un manque ou proposer un article (référence ou DOI, identifiant GEO / ArrayExpress / CELLxGENE, région et âges, raison) et un lien vers les issues GitHub. Le formulaire envoie vers l'adresse `FEEDBACK_URL`, en tête de `app/app.R` (par exemple un formulaire [Formspree](https://formspree.io)). Tant qu'elle contient `REPLACE_ME`, le formulaire est désactivé et seul le lien GitHub fonctionne ;
+   - **Questions et avis** : une FAQ et un bouton « Nous écrire », qui ouvre la messagerie avec un message prérempli pour poser une question ou proposer un article (référence ou DOI, identifiant GEO / ArrayExpress / CELLxGENE, région et âges, raison). L'adresse est `CONTACT_EMAIL`, en tête de `app/app.R` ;
    - **Guide** : les atlas, les mesures, les précautions et un petit lexique.
 
 Les groupes de moins de 20 cellules à un stade sont cachés : sur si peu de

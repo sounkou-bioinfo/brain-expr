@@ -78,6 +78,7 @@ if (offline) {
 # New preset and the FAQ tab.
 stopifnot(length(G$preset_genes("guidage", "mouse")) == 19, "Guidage axonal / migration" %in% names(G$PRESETS))
 html <- as.character(G$faq_ui())
-stopifnot(grepl("Envoyer", html), grepl("issues/new", html), grepl("disabled", html))
+stopifnot(grepl(paste0("mailto:", G$CONTACT_EMAIL, "?subject="), html, fixed = TRUE),
+          grepl("Nous écrire", html), grepl("issues/new", html), !grepl("<form", html))
 testServer(G$server, invisible(output$faq))
 cat("OK guidage preset, FAQ\n")

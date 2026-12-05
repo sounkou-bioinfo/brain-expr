@@ -218,7 +218,7 @@ with sync_playwright() as p:
     f.get_by_role("tab", name="Tableau").click()
     time.sleep(3)
     shot("tableau")
-    say("Onglet <b>Questions et avis</b> : les questions fréquentes, et un formulaire pour nous écrire ou proposer un article.", 2)
+    say("Onglet <b>Questions et avis</b> : les questions fréquentes, et un bouton pour nous écrire ou proposer un article.", 2)
     f.get_by_role("tab", name="Questions et avis").click()
     time.sleep(2)
     shot("questions")

@@ -12,8 +12,13 @@ source("store.R", local = TRUE)
 source("labels.R", local = TRUE)
 source("allen.R", local = TRUE)
 
-# Endpoint that receives the feedback form (a Formspree form, or any service accepting an HTML POST).
-FEEDBACK_URL <- "https://formspree.io/f/REPLACE_ME"
+# Address that receives questions and feedback, and the pre-filled message.
+CONTACT_EMAIL <- "sounkoutoure@gmail.com"
+CONTACT_SUBJECT <- "brain-expr : question / avis"
+CONTACT_BODY <- paste("Bonjour,", "", "[Votre question ou votre avis]", "",
+                      "Pour proposer un article :", "- Référence ou DOI :",
+                      "- Identifiant des données (GEO, ArrayExpress, CELLxGENE) :",
+                      "- Région et âges :", "- Pourquoi :", sep = "\n")
 ISSUES_URL <- "https://github.com/sounkou-bioinfo/brain-expr/issues/new"
 
 ATLASES <- c("souris_dev", "lamanno2021", "zeisel2018", "braun2023", "velmeshev2023", "mi2018", "keefe2023")
@@ -52,11 +57,13 @@ MIN_CELLS <- 20L
 POOLED <- "Stades sélectionnés, regroupés"
 VIDEO_URL <- "https://sounkou-bioinfo.github.io/brain-expr/walkthrough.mp4"
 
-# FAQ and feedback form. The form is plain HTML, so it posts without server code, also inside
+# FAQ and contact links. A mailto link needs no server, so it also works inside
 # the shinylive iframe.
 faq_ui <- function() {
   q <- function(title, ...) tags$details(class = "mb-2", tags$summary(tags$b(title)), div(class = "ms-3 mt-1", ...))
-  open_form <- !grepl("REPLACE_ME", FEEDBACK_URL, fixed = TRUE)
+  mailto <- sprintf("mailto:%s?subject=%s&body=%s", CONTACT_EMAIL,
+                    utils::URLencode(CONTACT_SUBJECT, reserved = TRUE),
+                    utils::URLencode(CONTACT_BODY, reserved = TRUE))
   tagList(
     h5("Questions fréquentes"),
     q("Mon gène n'apparaît pas. Pourquoi ?",
@@ -68,7 +75,7 @@ faq_ui <- function() {
     q("Pourquoi certaines cellules sont-elles « triées » ?",
       p("Certaines études ont isolé d'abord un type de cellules (par exemple les cellules Lhx6+ de la MGE) avant le séquençage. Elles sont donc sur-représentées par rapport à leur proportion dans le tissu. Comparez les pourcentages au sein d'un groupe, pas la composition entre études.")),
     q("Comment proposer un article à ajouter ?",
-      p("Écrivez-nous (formulaire ci-dessous ou issue GitHub) avec :"),
+      p("Écrivez-nous (bouton « Nous écrire » ci-dessous) avec :"),
       tags$ul(tags$li("la référence ou le DOI ;"),
               tags$li("l'identifiant des données : GEO, ArrayExpress ou CELLxGENE ;"),
               tags$li("la région et les âges couverts ;"),
@@ -77,19 +84,12 @@ faq_ui <- function() {
       p("Citez l'app avec son adresse (https://github.com/sounkou-bioinfo/brain-expr) et la date de consultation, puis ", tags$b("l'étude d'origine"), " des données que vous montrez : les références sont dans le Guide et dans la colonne « Référence » de chaque atlas.")),
     q("ISH ou scRNA-seq : que choisir ?",
       p("Le scRNA-seq dit dans quels types de cellules un gène est exprimé, mais rate une partie des ARN peu abondants. L'ISH (onglet « Hybridation in situ ») montre où, dans la coupe de tissu, se trouve le signal, mais par structure et non par cellule. Utilisez les deux : le scRNA-seq pour le type cellulaire, l'ISH pour confirmer la localisation.")),
-    h5("Donner votre avis"),
-    if (!open_form)
-      p(class = "text-muted", "Le formulaire n'est pas encore activé sur cette installation. Utilisez le lien GitHub ci-dessous."),
-    tags$form(action = FEEDBACK_URL, method = "POST", target = "_blank", class = "mb-3", style = "max-width: 560px;",
-      tags$fieldset(disabled = if (!open_form) NA,
-        div(class = "mb-2", tags$label("Nom", `for` = "fb_name", class = "form-label"),
-            tags$input(type = "text", id = "fb_name", name = "name", class = "form-control", required = NA)),
-        div(class = "mb-2", tags$label("Courriel (facultatif)", `for` = "fb_email", class = "form-label"),
-            tags$input(type = "email", id = "fb_email", name = "email", class = "form-control")),
-        div(class = "mb-2", tags$label("Message", `for` = "fb_msg", class = "form-label"),
-            tags$textarea(id = "fb_msg", name = "message", rows = 5, class = "form-control", required = NA)),
-        tags$button(type = "submit", class = "btn btn-primary", "Envoyer"))),
-    p(tags$a(href = ISSUES_URL, target = "_blank", rel = "noopener", "Ouvrir une issue GitHub"))
+    h5("Une question, un avis, un article à proposer ?"),
+    p("Le bouton ouvre votre messagerie avec un message prérempli."),
+    tags$a(href = mailto, target = "_blank", rel = "noopener", class = "btn btn-primary mb-2", "Nous écrire"),
+    p(class = "small text-muted", "Adresse : ", tags$a(href = paste0("mailto:", CONTACT_EMAIL), CONTACT_EMAIL),
+      ". Vous avez un compte GitHub ? ",
+      tags$a(href = ISSUES_URL, target = "_blank", rel = "noopener", "Ouvrir une issue"), ".")
   )
 }
 
